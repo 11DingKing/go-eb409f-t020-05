@@ -425,7 +425,9 @@ func (o *Orchestrator) ConfirmParts(orderID, managerID string) (*workorder.WorkO
 	if wo.PartsRequisitionID == "" {
 		return nil, fmt.Errorf("order %s has no parts requisition", orderID)
 	}
-	_, _ = o.parts.ConfirmRequisition(wo.PartsRequisitionID, managerID)
+	if _, err := o.parts.ConfirmRequisition(wo.PartsRequisitionID, managerID); err != nil {
+		return nil, err
+	}
 	_ = o.orders.Transition(orderID, workorder.StatePartsConfirmed)
 	o.persist()
 	return o.orders.Get(orderID)
